@@ -1,12 +1,8 @@
 import { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  
-  // 기본 URL이 없으면 sitemap 없이 반환
-  const sitemapUrl = baseUrl 
-    ? `${baseUrl.replace(/\/$/, '')}/sitemap.xml`
-    : undefined;
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.wedodare.com').replace(/\/$/, '');
+  const sitemapUrl = `${baseUrl}/blog/sitemap.xml`;
 
   return {
     rules: {
@@ -14,6 +10,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/blog/api/', '/blog/admin/'],
     },
-    ...(sitemapUrl && { sitemap: sitemapUrl }),
+    sitemap: sitemapUrl,
   };
 }

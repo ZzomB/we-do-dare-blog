@@ -9,14 +9,15 @@ import { useEffect } from 'react';
  */
 export default function RemoveUserContentPrefix() {
   useEffect(() => {
-    // 모든 헤딩 요소를 찾아서 ID에서 'user-content-' 접두사 제거
-    const headings = document.querySelectorAll('h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]');
-    
+    // 'user-content-' 접두사가 남아있는 헤딩만 선택하여 불필요한 DOM 변경 및 리플로우 방지
+    const headings = document.querySelectorAll(
+      'h1[id^="user-content-"], h2[id^="user-content-"], h3[id^="user-content-"], h4[id^="user-content-"], h5[id^="user-content-"], h6[id^="user-content-"]'
+    );
+
     headings.forEach((heading) => {
       const id = heading.getAttribute('id');
       if (id && id.startsWith('user-content-')) {
-        const newId = id.replace(/^user-content-/, '');
-        heading.setAttribute('id', newId);
+        heading.setAttribute('id', id.replace(/^user-content-/, ''));
       }
     });
   }, []);

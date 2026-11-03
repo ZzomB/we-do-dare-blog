@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   },
   /* config options here */
   images: {
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {
         hostname: 'picsum.photos',
@@ -23,6 +24,18 @@ const nextConfig: NextConfig = {
       },
       {
         hostname: 'prod-files-secure.s3.us-west-2.amazonaws.com',
+      },
+      {
+        hostname: '**.amazonaws.com',
+      },
+      {
+        hostname: 'drive.google.com',
+      },
+      {
+        hostname: 'lh3.googleusercontent.com',
+      },
+      {
+        hostname: '**.googleusercontent.com',
       },
     ],
   },

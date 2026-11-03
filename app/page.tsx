@@ -9,8 +9,9 @@ import { getPublishedPosts } from '@/lib/notion';
 import type { Metadata } from 'next';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://blog.wedodare.com';
-  
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.wedodare.com').replace(/\/$/, '');
+  const blogUrl = `${baseUrl}/blog`;
+
   return {
     title: 'WeDoDare',
     description: '나를 이루는 작은 도전들 - 여행, 의료, 음악 등 다양한 분야의 도전과 경험들을 공유하는 블로그',
@@ -19,18 +20,18 @@ export async function generateMetadata(): Promise<Metadata> {
     creator: 'Joo',
     publisher: 'Joo',
     alternates: {
-      canonical: '/blog',
+      canonical: blogUrl,
     },
     openGraph: {
       title: 'WeDoDare - 나를 이루는 작은 도전들',
       description: '나를 이루는 작은 도전들 - 여행, 의료, 음악 등 다양한 분야의 도전과 경험을 공유하는 블로그',
-      url: baseUrl,
+      url: blogUrl,
       siteName: 'WeDoDare',
       type: 'website',
       locale: 'ko_KR',
       images: [
         {
-          url: `${baseUrl}/opengraph-image`,
+          url: `${blogUrl}/opengraph-image`,
           width: 1200,
           height: 630,
           alt: 'WeDoDare',
@@ -41,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: 'summary_large_image',
       title: 'WeDoDare - 나를 이루는 작은 도전들',
       description: '나를 이루는 작은 도전들 - 여행, 의료, 음악 등 다양한 분야의 도전과 경험을 공유하는 블로그',
-      images: [`${baseUrl}/opengraph-image`],
+      images: [`${blogUrl}/opengraph-image`],
     },
     robots: {
       index: true,
@@ -70,15 +71,16 @@ export default async function Home({ searchParams }: HomeProps) {
   const tags = getTagList();
   const postsPromise = getPublishedPosts({ tag: selectedTag, sort: selectedSort });
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://blog.wedodare.com';
-  
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.wedodare.com').replace(/\/$/, '');
+  const blogUrl = `${baseUrl}/blog`;
+
   // 구조화된 데이터 (Schema.org JSON-LD) - 블로그 사이트임을 명확히 표시
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
     name: 'WeDoDare',
     description: '나를 이루는 작은 도전들 - 여행, 의료, 음악 등 다양한 분야의 도전과 경험을 공유하는 블로그',
-    url: baseUrl,
+    url: blogUrl,
     author: {
       '@type': 'Person',
       name: 'Joo',

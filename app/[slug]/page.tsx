@@ -48,7 +48,7 @@ export async function generateMetadata({
 
   const ogImageUrl = post.coverImage
     ? post.coverImage
-    : `${baseUrl}/api/og/blog/${slug}`;
+    : `${baseUrl}/blog/api/og/blog/${slug}`;
   const ogImages = post.coverImage
     ? [
         {
@@ -74,7 +74,7 @@ export async function generateMetadata({
     authors: [{ name: post.author || 'Joo' }],
     publisher: 'Joo',
     alternates: {
-      canonical: `/blog/${slug}`,
+      canonical: postUrl,
     },
     openGraph: {
       title: post.title,
@@ -121,7 +121,7 @@ export const generateStaticParams = async () => {
   return posts.map((post) => ({ slug: post.slug }));
 };
 
-export const revalidate = 3600; // 1시간마다 캐시 재검증 (초 단위)
+export const revalidate = 86400; // 24시간마다 캐시 재검증 (초 단위)
 
 interface BlogPostProps {
   params: Promise<{ slug: string }>;
@@ -178,7 +178,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
       name: 'WeDoDare',
       logo: {
         '@type': 'ImageObject',
-        url: `${baseUrl}/opengraph-image`,
+        url: `${baseUrl}/blog/opengraph-image`,
       },
     },
     mainEntityOfPage: {
@@ -233,9 +233,9 @@ export default async function BlogPost({ params }: BlogPostProps) {
                     src={post.coverImage}
                     alt={post.title}
                     fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 70vw"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 760px"
                     priority
-                    unoptimized
+                    fetchPriority="high"
                     className="object-cover"
                   />
                 </div>
@@ -283,6 +283,13 @@ export default async function BlogPost({ params }: BlogPostProps) {
                               del: ['className', 'id'],
                               div: ['className', 'style'],
                               a: [...(defaultSchema.attributes?.a || []), 'target', 'rel'],
+                              img: [
+                                ...(defaultSchema.attributes?.img || []),
+                                'className',
+                                'loading',
+                                'decoding',
+                                'style',
+                              ],
                               // 헤딩 태그에 id 속성 허용 (목차 기능을 위해 필수)
                               h1: ['id'],
                               h2: ['id'],
@@ -292,6 +299,8 @@ export default async function BlogPost({ params }: BlogPostProps) {
                               h6: ['id'],
                               iframe: [
                                 'src',
+                                'title',
+                                'loading',
                                 'width',
                                 'height',
                                 'allow',

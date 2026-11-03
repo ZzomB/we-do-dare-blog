@@ -5,13 +5,8 @@ import { getPublishedPosts } from '@/lib/notion';
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // 기본 URL - 환경 변수가 없으면 에러 발생
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
-
-  if (!baseUrl) {
-    console.error('NEXT_PUBLIC_SITE_URL 환경 변수가 설정되지 않았습니다.');
-    return [];
-  }
+  // 기본 URL - 환경 변수가 없으면 기본 도메인 사용
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.wedodare.com';
 
   // URL 형식 검증 (http:// 또는 https://로 시작해야 함)
   if (!baseUrl.startsWith('http://') && !baseUrl.startsWith('https://')) {

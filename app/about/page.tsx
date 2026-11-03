@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { Mail, Github, Sparkles } from 'lucide-react';
 
+const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.wedodare.com').replace(/\/$/, '');
+
 export const metadata: Metadata = {
   title: '소개',
   alternates: {
-    canonical: '/blog/about',
+    canonical: `${baseUrl}/blog/about`,
   },
 };
 

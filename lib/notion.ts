@@ -2,6 +2,7 @@ import type { Post, TagFilterItem } from '@/types/blog';
 import { Client, PageObjectResponse } from '@notionhq/client';
 import { NotionToMarkdown } from 'notion-to-md';
 import { unstable_cache } from 'next/cache';
+import { cache } from 'react';
 
 export const notion = new Client({
   auth: process.env.NOTION_TOKEN,
@@ -74,47 +75,56 @@ function getPostMetadata(page: PageObjectResponse): Post {
   };
 }
 
-export const getPostBySlug = async (
-  slug: string
-): Promise<{
-  markdown: string;
-  post: Post | null;
-}> => {
-  const response = await notion.databases.query({
-    database_id: process.env.NOTION_DATABASE_ID!,
-    filter: {
-      and: [
-        {
-          property: 'Slug',
-          rich_text: {
-            equals: slug,
+const fetchPostBySlug = unstable_cache(
+  async (
+    slug: string
+  ): Promise<{
+    markdown: string;
+    post: Post | null;
+  }> => {
+    const response = await notion.databases.query({
+      database_id: process.env.NOTION_DATABASE_ID!,
+      filter: {
+        and: [
+          {
+            property: 'Slug',
+            rich_text: {
+              equals: slug,
+            },
           },
-        },
-        {
-          property: 'Status',
-          select: {
-            equals: 'Published',
+          {
+            property: 'Status',
+            select: {
+              equals: 'Published',
+            },
           },
-        },
-      ],
-    },
-  });
+        ],
+      },
+    });
 
-  if (!response.results[0]) {
+    if (!response.results[0]) {
+      return {
+        markdown: '',
+        post: null,
+      };
+    }
+
+    const mdblocks = await n2m.pageToMarkdown(response.results[0].id);
+    const { parent } = n2m.toMarkdownString(mdblocks);
+
     return {
-      markdown: '',
-      post: null,
+      markdown: parent,
+      post: getPostMetadata(response.results[0] as PageObjectResponse),
     };
+  },
+  ['post-by-slug'],
+  {
+    tags: ['posts'],
+    revalidate: 86400, // 24시간마다 캐시 재검증
   }
+);
 
-  const mdblocks = await n2m.pageToMarkdown(response.results[0].id);
-  const { parent } = n2m.toMarkdownString(mdblocks);
-
-  return {
-    markdown: parent,
-    post: getPostMetadata(response.results[0] as PageObjectResponse),
-  };
-};
+export const getPostBySlug = cache(fetchPostBySlug);
 
 export interface GetPublishedPostsParams {
   tag?: string;
@@ -202,7 +212,7 @@ export const getPublishedPosts = unstable_cache(
   undefined,
   {
     tags: ['posts'],
-    revalidate: 60, // 1분마다 캐시 재검증
+    revalidate: 86400, // 24시간마다 캐시 재검증
   }
 );
 

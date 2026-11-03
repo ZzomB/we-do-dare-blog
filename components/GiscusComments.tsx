@@ -35,6 +35,7 @@ export default function GiscusComments() {
       input-position="top"
       theme={theme === 'dark' ? 'dark' : 'light'}
       lang="ko"
+      loading="lazy"
     />
   );
 }
