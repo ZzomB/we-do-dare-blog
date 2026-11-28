@@ -37,6 +37,9 @@ const nextConfig: NextConfig = {
       {
         hostname: '**.googleusercontent.com',
       },
+      {
+        hostname: 'img.wedodare.com',
+      },
     ],
   },
   // 노션 마크다운은 next-mdx-remote-client로 처리하므로

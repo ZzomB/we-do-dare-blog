@@ -13,6 +13,7 @@ import rehypeMdxToElement from '@/lib/rehype-mdx-to-element';
 import rehypeGoogleDriveEmbed from '@/lib/rehype-google-drive-embed';
 import rehypeSoftBreak from '@/lib/rehype-soft-break';
 import rehypeRemoveUserContentPrefix from '@/lib/rehype-remove-user-content-prefix';
+import rehypeShiftHeadings from '@/lib/rehype-shift-headings';
 import withSlugs from 'rehype-slug';
 import withToc from '@stefanprobst/rehype-extract-toc';
 import withTocExport from '@stefanprobst/rehype-extract-toc/mdx';
@@ -144,6 +145,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
     const { data } = await compile(markdown, {
       remarkPlugins: [remarkGfm], // 실제 렌더링과 동일하게 remark-gfm 추가
       rehypePlugins: [
+        rehypeShiftHeadings, // 본문 헤딩을 h2~h6으로 한 단계 내려 페이지당 단일 h1 유지
         withSlugs,
         rehypeRemoveUserContentPrefix, // user-content- 접두사 제거
         withToc,
@@ -264,6 +266,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
                         rehypeMdxToElement, // MDX 특수 노드를 일반 element로 변환 (가장 먼저 실행)
                         rehypeSoftBreak, // soft break (Shift+Enter) 처리
                         rehypeGoogleDriveEmbed, // Google Drive embed 변환
+                        rehypeShiftHeadings, // 본문 헤딩을 h2~h6으로 한 단계 내려 페이지당 단일 h1 유지
                         rehypeSlug, // 헤딩에 ID 추가
                         rehypePrettycode, // 코드 하이라이팅
                         [

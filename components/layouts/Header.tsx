@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
-import { Instagram, Mail, Youtube } from 'lucide-react';
 
 export default function Header() {
   return (
@@ -35,17 +34,6 @@ export default function Header() {
                 소개
               </Link>
             </nav>
-            <div className="flex items-center gap-3 mr-2">
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Instagram">
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="Email">
-                <Mail className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors" aria-label="YouTube">
-                <Youtube className="h-5 w-5" />
-              </a>
-            </div>
             <ThemeToggle />
           </div>
         </div>

@@ -32,7 +32,7 @@ export default function PostList({ postsPromise }: PostListProps) {
     if (pageParam) params.set('startCursor', pageParam);
     params.set('pageSize', pageSize.toString());
 
-    const response = await fetch(`/api/posts?${params.toString()}`);
+    const response = await fetch(`/blog/api/posts?${params.toString()}`);
     if (!response.ok) {
       throw new Error('Failed to fetch posts');
     }

@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const blogUrl = `${baseUrl}/blog`;
 
   return {
-    title: 'WeDoDare',
+    title: '블로그',
     description: '나를 이루는 작은 도전들 - 여행, 의료, 음악 등 다양한 분야의 도전과 경험들을 공유하는 블로그',
     keywords: ['challenges', 'dare', 'travel', 'medical', 'disease', 'sing', 'vocal', '블로그', '도전', '여행', '의료'],
     authors: [{ name: 'Joo', url: 'https://github.com/ZzomB' }],
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
       canonical: blogUrl,
     },
     openGraph: {
-      title: 'WeDoDare - 나를 이루는 작은 도전들',
+      title: 'WeDoDare Blog - 나를 이루는 작은 도전들',
       description: '나를 이루는 작은 도전들 - 여행, 의료, 음악 등 다양한 분야의 도전과 경험을 공유하는 블로그',
       url: blogUrl,
       siteName: 'WeDoDare',
@@ -40,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: 'WeDoDare - 나를 이루는 작은 도전들',
+      title: 'WeDoDare Blog - 나를 이루는 작은 도전들',
       description: '나를 이루는 작은 도전들 - 여행, 의료, 음악 등 다양한 분야의 도전과 경험을 공유하는 블로그',
       images: [`${blogUrl}/opengraph-image`],
     },
