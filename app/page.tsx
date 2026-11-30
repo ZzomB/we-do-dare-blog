@@ -8,7 +8,13 @@ import TagSectionSkeleton from '@/app/_components/TagSectionSkeleton';
 import { getPublishedPosts } from '@/lib/notion';
 import type { Metadata } from 'next';
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ tag?: string; sort?: string }>;
+}): Promise<Metadata> {
+  const { tag, sort } = await searchParams;
+  const isFilteredView = Boolean(tag || sort);
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.wedodare.com').replace(/\/$/, '');
   const blogUrl = `${baseUrl}/blog`;
 
@@ -45,10 +51,10 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [`${blogUrl}/opengraph-image`],
     },
     robots: {
-      index: true,
+      index: !isFilteredView,
       follow: true,
       googleBot: {
-        index: true,
+        index: !isFilteredView,
         follow: true,
         'max-video-preview': -1,
         'max-image-preview': 'large',
