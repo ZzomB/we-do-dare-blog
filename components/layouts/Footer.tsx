@@ -1,11 +1,5 @@
+import { WedodareFooter } from '@mrjbk77/wedodare-header';
+
 export default function Footer() {
-  return (
-    <footer className="border-t">
-      <div className="container flex h-14 items-center justify-center">
-        <p className="text-muted-foreground text-sm">
-          © {new Date().getFullYear()} WeDoDare. All rights reserved.
-        </p>
-      </div>
-    </footer>
-  );
+  return <WedodareFooter lang="ko" />;
 }

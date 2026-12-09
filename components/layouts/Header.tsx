@@ -30,9 +30,9 @@ export default function Header() {
               <Link href="/" className="hover:text-primary font-medium">
                 홈
               </Link>
-              <Link href="/about" className="hover:text-primary font-medium">
+              <a href="/about" className="hover:text-primary font-medium">
                 소개
-              </Link>
+              </a>
             </nav>
             <ThemeToggle />
           </div>

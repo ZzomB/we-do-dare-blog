@@ -54,18 +54,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('블로그 게시물을 가져오는 중 오류 발생:', error);
   }
 
-  // 정적 페이지 목록
+  // 정적 페이지 목록 (/blog/about은 루트 /about으로 301 통합되어 루트 sitemap에서 관리)
   const staticPages = [
     {
       url: `${cleanBaseUrl}/blog`,
       ...(latestPostDate && { lastModified: latestPostDate }),
       changeFrequency: 'daily' as const,
       priority: 1.0,
-    },
-    {
-      url: `${cleanBaseUrl}/blog/about`,
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
     },
   ];
 
