@@ -59,7 +59,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const navConfig = await getWedodareNavConfig();
+  const navConfig = await getWedodareNavConfig({ revalidate: 86400 });
 
   return (
     <html lang="ko" className="scroll-smooth" suppressHydrationWarning>

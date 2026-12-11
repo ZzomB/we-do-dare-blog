@@ -14,7 +14,13 @@ const nextConfig: NextConfig = {
   },
   /* config options here */
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // 모든 블로그 이미지는 img.wedodare.com(Cloudflare Edge 1년 캐시)에서 직접 서빙
+    // Vercel Image Optimization 할당량(Transformations / Cache Writes) 소모 0%
+    unoptimized: true,
+    formats: ['image/webp'],
+    minimumCacheTTL: 2678400, // 31일 (unoptimized 해제 시 안전장치)
+    deviceSizes: [640, 828, 1200],
+    imageSizes: [32, 64, 128, 256],
     remotePatterns: [
       {
         hostname: 'picsum.photos',
