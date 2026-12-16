@@ -26,48 +26,48 @@ export default async function PostNavigation({ currentSlug }: PostNavigationProp
     currentIndex > 0 ? validPosts[currentIndex - 1] : null;
 
   return (
-    <nav aria-label="이전글 및 다음글 탐색" className="my-12 border-y border-border/60 py-6">
-      <div className="flex items-center justify-between gap-4">
+    <nav aria-label="이전글 및 다음글 탐색" className="my-10 border-y border-border py-7">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
         {/* 이전 글 (과거 글) */}
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0">
           {prevPost ? (
             <Link
               href={`/${prevPost.slug}`}
-              className="group inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors max-w-full"
+              className="group block max-w-full transition-colors"
               title={`이전 글: ${prevPost.title}`}
             >
-              <span className="shrink-0 font-medium">
-                &lt;
+              <span className="text-muted-foreground block text-xs">← 이전 글</span>
+              <span className="text-foreground mt-0.5 block truncate text-xs font-semibold decoration-1 underline-offset-4 group-hover:underline sm:text-sm">
+                {prevPost.title}
               </span>
-              <span className="truncate">{prevPost.title}</span>
             </Link>
           ) : (
-            <span className="text-xs text-muted-foreground/40 select-none">
+            <span className="text-muted-foreground/45 select-none text-xs">
               첫 번째 글입니다
             </span>
           )}
         </div>
 
-        {/* 중앙 공유 버튼 */}
-        <div className="shrink-0 px-2">
+        {/* 중앙 공유 아이콘 */}
+        <div className="shrink-0 px-1">
           <ShareButton />
         </div>
 
         {/* 다음 글 (최신 글) */}
-        <div className="flex-1 min-w-0 text-right">
+        <div className="min-w-0 text-right">
           {nextPost ? (
             <Link
               href={`/${nextPost.slug}`}
-              className="group inline-flex items-center justify-end gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors max-w-full ml-auto"
+              className="group block max-w-full transition-colors"
               title={`다음 글: ${nextPost.title}`}
             >
-              <span className="truncate">{nextPost.title}</span>
-              <span className="shrink-0 font-medium">
-                &gt;
+              <span className="text-muted-foreground block text-xs">다음 글 →</span>
+              <span className="text-foreground mt-0.5 block truncate text-xs font-semibold decoration-1 underline-offset-4 group-hover:underline sm:text-sm">
+                {nextPost.title}
               </span>
             </Link>
           ) : (
-            <span className="text-xs text-muted-foreground/40 select-none">
+            <span className="text-muted-foreground/45 select-none text-xs">
               마지막 글입니다
             </span>
           )}

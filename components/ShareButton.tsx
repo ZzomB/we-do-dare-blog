@@ -53,18 +53,19 @@ export default function ShareButton() {
   return (
     <>
       <button
+        type="button"
         onClick={handleShare}
-        className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-50/40 hover:bg-neutral-100/80 dark:bg-neutral-900/40 dark:hover:bg-neutral-800/80 text-neutral-700 dark:text-neutral-300 text-sm font-medium transition-all duration-200 active:scale-95 cursor-pointer shadow-xs hover:shadow-sm"
+        className="text-muted-foreground hover:text-foreground inline-flex cursor-pointer items-center justify-center rounded-md p-1.5 transition-colors active:scale-95"
         aria-label="게시글 공유하기"
+        title="공유하기"
       >
-        <Share2 className="w-4.5 h-4.5 text-neutral-600 dark:text-neutral-400" />
-        <span>공유</span>
+        <Share2 className="h-4 w-4" strokeWidth={1.8} />
       </button>
 
       {/* 복사 성공 토스트 알림 */}
       {showToast && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center justify-center pointer-events-none">
-          <div className="bg-neutral-900/90 dark:bg-neutral-100/95 text-neutral-50 dark:text-neutral-900 px-5 py-2.5 rounded-full text-xs font-semibold shadow-lg border border-neutral-800 dark:border-neutral-200 transition-all transform animate-in fade-in slide-in-from-bottom-3 duration-300">
+        <div className="pointer-events-none fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center justify-center">
+          <div className="bg-foreground/90 text-background animate-in fade-in slide-in-from-bottom-3 rounded-full px-5 py-2.5 text-xs font-semibold shadow-lg transition-all duration-300">
             링크가 클립보드에 복사되었습니다!
           </div>
         </div>

@@ -2,23 +2,23 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function PostNavigationSkeleton() {
   return (
-    <div className="my-12 border-y border-border/60 py-6">
-      <div className="flex items-center justify-between gap-4">
+    <div className="my-10 border-y border-border py-7">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
         {/* 이전 글 스켈레톤 */}
-        <div className="flex-1 min-w-0 flex items-center gap-2">
-          <Skeleton className="h-4 w-4 shrink-0" />
-          <Skeleton className="h-4 w-32 max-w-[80%]" />
+        <div className="min-w-0 space-y-1.5">
+          <Skeleton className="h-3 w-12" />
+          <Skeleton className="h-4 w-32 max-w-[85%]" />
         </div>
 
-        {/* 중앙 공유 버튼 자리 */}
-        <div className="shrink-0 px-2">
-          <Skeleton className="h-10 w-24 rounded-full" />
+        {/* 중앙 공유 아이콘 자리 */}
+        <div className="shrink-0 px-1">
+          <Skeleton className="h-7 w-7 rounded-md" />
         </div>
 
         {/* 다음 글 스켈레톤 */}
-        <div className="flex-1 min-w-0 flex items-center justify-end gap-2">
-          <Skeleton className="h-4 w-32 max-w-[80%]" />
-          <Skeleton className="h-4 w-4 shrink-0" />
+        <div className="flex min-w-0 flex-col items-end space-y-1.5">
+          <Skeleton className="h-3 w-12" />
+          <Skeleton className="h-4 w-32 max-w-[85%]" />
         </div>
       </div>
     </div>

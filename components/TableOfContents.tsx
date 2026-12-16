@@ -58,16 +58,16 @@ function TableOfContentsLink({
       <a
         href={`#${item.id}`}
         onClick={handleClick}
-        className={`block font-medium transition-colors cursor-pointer ${
+        className={`block cursor-pointer leading-snug transition-colors ${
           isActive
-            ? 'text-foreground font-semibold'
-            : 'text-muted-foreground hover:text-foreground'
+            ? 'text-primary font-semibold'
+            : 'text-muted-foreground hover:text-foreground font-normal'
         }`}
       >
         {item.value}
       </a>
       {item.children && item.children.length > 0 && (
-        <div className="space-y-2 pl-4">
+        <div className="space-y-2 pl-3">
           {item.children.map((subItem) => (
             <TableOfContentsLink
               key={subItem.id}
@@ -179,7 +179,7 @@ export default function TableOfContents({ toc }: TableOfContentsProps) {
   }, [toc]);
 
   return (
-    <nav className="space-y-3 text-base">
+    <nav className="space-y-2 text-xs">
       {toc.map((item) => (
         <TableOfContentsLink key={item.id} item={item} activeId={activeId} />
       ))}

@@ -65,8 +65,16 @@ export default async function RootLayout({
   const navConfig = await getWedodareNavConfig({ revalidate: 86400 });
 
   return (
-    <html lang="ko" className="scroll-smooth" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html lang="ko" suppressHydrationWarning>
+      <head>
+        <link
+          rel="stylesheet"
+          as="style"
+          crossOrigin="anonymous"
+          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+        />
+      </head>
+      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <WedodareScripts activePath="/blog" navConfig={navConfig} />
         <Providers>
           <div className="flex min-h-screen flex-col">

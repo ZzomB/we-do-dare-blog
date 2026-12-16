@@ -1,7 +1,4 @@
-import Image from 'next/image';
-import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
-import { CalendarDays, User } from 'lucide-react';
+import Link from 'next/link';
 import { getPostBySlug, getPublishedPosts } from '@/lib/notion';
 import { formatDate } from '@/lib/date';
 import { MDXRemote } from 'next-mdx-remote-client/rsc';
@@ -20,6 +17,7 @@ import withTocExport from '@stefanprobst/rehype-extract-toc/mdx';
 import GiscusComments from '@/components/GiscusComments';
 import ShareButton from '@/components/ShareButton';
 import TableOfContents from '@/components/TableOfContents';
+import ReadingProgressBar from '@/components/ReadingProgressBar';
 import RemoveUserContentPrefix from '@/components/RemoveUserContentPrefix';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
@@ -192,6 +190,8 @@ export default async function BlogPost({ params }: BlogPostProps) {
     inLanguage: 'ko-KR',
   };
 
+  const hasToc = Array.isArray(tocData?.toc) && tocData.toc.length > 0;
+
   return (
     <>
       {/* 구조화된 데이터 */}
@@ -199,63 +199,60 @@ export default async function BlogPost({ params }: BlogPostProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <div className="py-6 md:py-12 lg:py-12">
-        <div className="mx-auto max-w-7xl px-4 lg:max-w-screen-2xl lg:px-8">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-[240px_1fr_240px] md:gap-8 lg:grid-cols-[260px_1fr_260px] lg:gap-12">
-            <aside className="hidden md:block">{/* 추후콘텐츠 추가 */}</aside>
-            <section className="overflow-hidden">
+      <ReadingProgressBar />
+      <div className="py-8 sm:py-12">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_200px] lg:gap-12">
+            <article className="min-w-0">
               {/* 블로그 헤더 */}
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <div className="flex gap-2">
-                    {post.tags?.map((tag) => (
-                      <Badge key={tag}>{tag}</Badge>
+              <header className="space-y-3.5 border-b border-border pb-6">
+                {post.tags && post.tags.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                    {post.tags.map((tag) => (
+                      <Link
+                        key={tag}
+                        href={`/?tag=${encodeURIComponent(tag)}`}
+                        className="text-primary font-semibold underline decoration-dotted underline-offset-4 transition-opacity hover:opacity-75"
+                      >
+                        #{tag}
+                      </Link>
                     ))}
                   </div>
-                  <h1 className="text-3xl font-bold md:text-4xl">{post.title}</h1>
-                </div>
+                )}
 
-                {/* 메타 정보 */}
-                <div className="text-muted-foreground flex gap-4 text-sm">
-                  <div className="flex items-center gap-1">
-                    <User className="h-4 w-4" />
-                    <span>{post.author}</span>
+                <h1 className="text-2xl font-bold leading-[1.3] tracking-tight sm:text-[34px] sm:leading-[1.28]">
+                  {post.title}
+                </h1>
+
+                {/* 메타 정보 + 상단 미니멀 공유 아이콘 */}
+                <div className="text-muted-foreground flex items-center justify-between pt-1 text-xs">
+                  <div className="flex items-center gap-2">
+                    {post.author && <span>{post.author}</span>}
+                    {post.author && post.date && <span>·</span>}
+                    {post.date && (
+                      <time dateTime={post.date}>{formatDate(post.date)}</time>
+                    )}
                   </div>
-                  <div className="flex items-center gap-1">
-                    <CalendarDays className="h-4 w-4" />
-                    <span>{post.date ? formatDate(post.date) : ''}</span>
+                  <div className="-mr-1.5">
+                    <ShareButton />
                   </div>
                 </div>
-              </div>
+              </header>
 
-              {/* 썸네일 이미지 */}
-              {post.coverImage && (
-                <div className="relative mt-8 mb-8 aspect-video w-full overflow-hidden rounded-lg shadow-lg">
-                  <Image
-                    src={post.coverImage}
-                    alt={post.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 760px"
-                    priority
-                    fetchPriority="high"
-                    className="object-cover"
-                  />
+              {/* 모바일 전용 목차 (비고정 접이식) */}
+              {hasToc && (
+                <div className="mt-6 lg:hidden">
+                  <details className="bg-muted/60 rounded-xl border border-border px-4 py-3 text-xs">
+                    <summary className="cursor-pointer font-semibold">목차 보기</summary>
+                    <div className="mt-3 border-l border-border pl-3">
+                      <TableOfContents toc={tocData.toc as TocEntry[]} />
+                    </div>
+                  </details>
                 </div>
               )}
 
-              <Separator className="my-8" />
-              {/* 모바일 전용 목차 */}
-              <div className="sticky top-(--sticky-top) mb-6 md:hidden">
-                <details className="bg-muted/60 rounded-lg p-4 backdrop-blur-sm">
-                  <summary className="cursor-pointer text-lg font-semibold">목차</summary>
-                  <div className="mt-3">
-                    {tocData?.toc && <TableOfContents toc={tocData.toc as TocEntry[]} />}
-                  </div>
-                </details>
-              </div>
-
               {/* 블로그 본문 */}
-              <div className="prose prose-slate dark:prose-invert prose-headings:scroll-mt-(--header-height) prose-lg prose-p:leading-relaxed max-w-none">
+              <div className="prose prose-neutral dark:prose-invert prose-headings:scroll-mt-[calc(var(--header-height)+1.25rem)] prose-headings:tracking-tight prose-p:leading-[1.85] mt-8 max-w-none text-[15px] sm:text-base">
                 <RemoveUserContentPrefix />
                 <MDXRemote
                   source={markdown}
@@ -332,23 +329,29 @@ export default async function BlogPost({ params }: BlogPostProps) {
               </Suspense>
 
               {/* 댓글 시스템 (부분적 Suspense) */}
-              <Suspense fallback={<div className="h-32 animate-pulse bg-muted/30 rounded-lg" />}>
+              <Suspense fallback={<div className="h-32 animate-pulse bg-muted/30 rounded-xl" />}>
                 <GiscusComments />
               </Suspense>
-            </section>
-            <aside className="relative hidden md:block">
-              <div className="sticky top-(--sticky-top)">
-                <div className="bg-muted/50 rounded-lg p-6 backdrop-blur-sm">
-                  <h3 className="text-xl font-semibold mb-4">목차</h3>
-                  <div
-                    className="overflow-y-auto overscroll-contain pr-2"
-                    style={{
-                      maxHeight: 'calc(100vh - var(--sticky-top) - 10rem)',
-                    }}
-                  >
-                    {tocData?.toc && <TableOfContents toc={tocData.toc as TocEntry[]} />}
+            </article>
+
+            {/* 데스크톱 우측 슬림 목차 */}
+            <aside className="relative hidden lg:block">
+              <div className="sticky top-[var(--sticky-top)] pt-1">
+                {hasToc && (
+                  <div className="border-l border-border pl-3.5">
+                    <h3 className="text-muted-foreground mb-3 text-[11px] font-semibold tracking-wider uppercase">
+                      On this page
+                    </h3>
+                    <div
+                      className="overflow-y-auto overscroll-contain pr-2"
+                      style={{
+                        maxHeight: 'calc(100vh - var(--sticky-top) - 10rem)',
+                      }}
+                    >
+                      <TableOfContents toc={tocData.toc as TocEntry[]} />
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </aside>
           </div>
