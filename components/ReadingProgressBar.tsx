@@ -45,11 +45,11 @@ export default function ReadingProgressBar() {
 
   return (
     <div
-      className="pointer-events-none fixed top-[var(--header-height)] right-0 left-0 z-40 h-0.5 bg-transparent"
+      className="bg-primary/15 pointer-events-none fixed top-[var(--header-height)] right-0 left-0 z-40 h-[3px]"
       aria-hidden="true"
     >
       <div
-        className="bg-primary h-full transition-[width] duration-75 ease-out"
+        className="h-full rounded-r-full bg-gradient-to-r from-[#2C966A] to-[#42B883] transition-[width] duration-75 ease-out dark:from-[#3EB986] dark:to-[#6EE7B7]"
         style={{ width: `${progress}%` }}
       />
     </div>
