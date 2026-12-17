@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useInView } from 'react-intersection-observer';
-import { Loader2, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { formatDate } from '@/lib/date';
 import type { Post, TagFilterItem } from '@/types/blog';
 
@@ -32,6 +32,8 @@ export function BlogHomeView({
   const isComposingRef = useRef(false);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [loadingSlug, setLoadingSlug] = useState<string | null>(null);
+  const [showTopBar, setShowTopBar] = useState(false);
+  const loadingBarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [, startTransition] = useTransition();
 
@@ -53,6 +55,9 @@ export function BlogHomeView({
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
       }
+      if (loadingBarTimerRef.current) {
+        clearTimeout(loadingBarTimerRef.current);
+      }
     };
   }, []);
 
@@ -62,7 +67,11 @@ export function BlogHomeView({
 
   useEffect(() => {
     if (pathname && pathname !== '/') {
+      if (loadingBarTimerRef.current) {
+        clearTimeout(loadingBarTimerRef.current);
+      }
       setLoadingSlug(null);
+      setShowTopBar(false);
     }
   }, [pathname]);
 
@@ -129,6 +138,12 @@ export function BlogHomeView({
 
   const handleLinkClick = (slug: string) => {
     setLoadingSlug(slug);
+    if (loadingBarTimerRef.current) {
+      clearTimeout(loadingBarTimerRef.current);
+    }
+    loadingBarTimerRef.current = setTimeout(() => {
+      setShowTopBar(true);
+    }, 200);
     startTransition(() => {
       // 네비게이션 시작
     });
@@ -139,7 +154,16 @@ export function BlogHomeView({
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+    <>
+      {showTopBar && (
+        <div
+          className="bg-primary/15 pointer-events-none fixed top-[var(--header-height)] right-0 left-0 z-50 h-0.5 overflow-hidden"
+          aria-hidden="true"
+        >
+          <div className="nav-loading-bar bg-primary h-full w-1/3 rounded-full" />
+        </div>
+      )}
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="space-y-9 sm:space-y-11">
         {/* 1. 컴팩트 블로그 인트로 */}
         <section className="space-y-1.5">
@@ -157,8 +181,8 @@ export function BlogHomeView({
             <Link
               href={`/${latestPost.slug}`}
               onClick={() => handleLinkClick(latestPost.slug)}
-              className={`group post-row-wash -mx-4 block px-4 py-3 ${
-                loadingSlug === latestPost.slug ? 'pointer-events-none' : ''
+              className={`group post-row-wash -mx-4 block px-4 py-3 transition-opacity duration-150 ${
+                loadingSlug === latestPost.slug ? 'pointer-events-none opacity-55' : ''
               }`}
             >
               <article
@@ -211,15 +235,6 @@ export function BlogHomeView({
                   )}
                 </div>
               </article>
-
-              {loadingSlug === latestPost.slug && (
-                <div className="bg-background/85 absolute -inset-2 z-40 flex items-center justify-center rounded-xl backdrop-blur-sm">
-                  <div className="flex flex-col items-center gap-2">
-                    <Loader2 className="text-primary h-5 w-5 animate-spin" />
-                    <span className="text-xs font-medium">로딩 중...</span>
-                  </div>
-                </div>
-              )}
             </Link>
           </section>
         )}
@@ -336,8 +351,8 @@ export function BlogHomeView({
                     href={`/${post.slug}`}
                     key={post.id}
                     onClick={() => handleLinkClick(post.slug)}
-                    className={`group post-row-wash -mx-3 block px-3 py-5 first:pt-2 ${
-                      loadingSlug === post.slug ? 'pointer-events-none' : ''
+                    className={`group post-row-wash -mx-3 block px-3 py-5 transition-opacity duration-150 first:pt-2 ${
+                      loadingSlug === post.slug ? 'pointer-events-none opacity-55' : ''
                     }`}
                   >
                     <article className="flex flex-col-reverse items-start justify-between gap-4 sm:flex-row sm:items-center sm:gap-8">
@@ -386,15 +401,6 @@ export function BlogHomeView({
                         />
                       )}
                     </article>
-
-                    {loadingSlug === post.slug && (
-                      <div className="bg-background/85 absolute inset-0 z-40 flex items-center justify-center rounded-lg backdrop-blur-sm">
-                        <div className="flex items-center gap-2">
-                          <Loader2 className="text-primary h-4 w-4 animate-spin" />
-                          <span className="text-xs font-medium">로딩 중...</span>
-                        </div>
-                      </div>
-                    )}
                   </Link>
                 ))}
               </div>
@@ -412,7 +418,8 @@ export function BlogHomeView({
           </div>
         </section>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 

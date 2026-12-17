@@ -206,11 +206,24 @@
   transition: opacity 220ms ease;
 }
 
-.post-row-wash > * {
+.post-row-wash > :not(.absolute) {
   position: relative;
   z-index: 1;
 }
 
 .post-row-wash:hover::before {
   opacity: 1;
+}
+
+@keyframes nav-loading-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.nav-loading-bar {
+  animation: nav-loading-slide 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
