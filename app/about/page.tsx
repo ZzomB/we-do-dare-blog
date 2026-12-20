@@ -45,7 +45,7 @@ export default function About() {
             <div className="grid gap-3">
               {/* Email */}
               <a
-                href="mailto:mrjbk77@gmail.com"
+                href="mailto:contact@wedodare.com"
                 className="flex items-center gap-3 p-3 rounded-xl border border-border/40 bg-background/30 hover:border-primary/40 hover:bg-primary/5 transition-all duration-300 group"
               >
                 <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
@@ -53,7 +53,7 @@ export default function About() {
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] md:text-xs text-muted-foreground font-medium">Email</span>
-                  <span className="text-xs md:text-sm font-semibold text-foreground">mrjbk77@gmail.com</span>
+                  <span className="text-xs md:text-sm font-semibold text-foreground">contact@wedodare.com</span>
                 </div>
               </a>
 
