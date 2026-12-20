@@ -201,13 +201,13 @@ export default async function BlogPost({ params }: BlogPostProps) {
       />
       <ReadingProgressBar />
       <div className="py-8 sm:py-12">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_200px] lg:gap-12">
+        <div className="mx-auto max-w-[960px] px-4 sm:px-6">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_220px] lg:gap-12">
             <article className="min-w-0">
               {/* 블로그 헤더 */}
               <header className="space-y-3.5 border-b border-border pb-6">
                 {post.tags && post.tags.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                  <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
                     {post.tags.map((tag) => (
                       <Link
                         key={tag}
@@ -225,7 +225,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
                 </h1>
 
                 {/* 메타 정보 + 상단 미니멀 공유 아이콘 */}
-                <div className="text-muted-foreground flex items-center justify-between pt-1 text-xs">
+                <div className="text-muted-foreground flex items-center justify-between pt-1 text-[13px]">
                   <div className="flex items-center gap-2">
                     {post.author && <span>{post.author}</span>}
                     {post.author && post.date && <span>·</span>}
@@ -242,7 +242,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
               {/* 모바일 전용 목차 (비고정 접이식) */}
               {hasToc && (
                 <div className="mt-6 lg:hidden">
-                  <details className="bg-muted/60 rounded-xl border border-border px-4 py-3 text-xs">
+                  <details className="bg-muted/60 rounded-xl border border-border px-4 py-3 text-sm">
                     <summary className="cursor-pointer font-semibold">목차 보기</summary>
                     <div className="mt-3 border-l border-border pl-3">
                       <TableOfContents toc={tocData.toc as TocEntry[]} />
@@ -252,7 +252,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
               )}
 
               {/* 블로그 본문 */}
-              <div className="prose prose-neutral dark:prose-invert prose-headings:scroll-mt-[calc(var(--header-height)+1.25rem)] prose-headings:tracking-tight prose-p:leading-[1.85] mt-8 max-w-none text-[15px] sm:text-base">
+              <div className="prose prose-neutral dark:prose-invert prose-headings:scroll-mt-[calc(var(--header-height)+1.25rem)] prose-headings:tracking-tight prose-p:leading-[1.8] mt-8 max-w-none text-base sm:text-[17px]">
                 <RemoveUserContentPrefix />
                 <MDXRemote
                   source={markdown}
@@ -339,7 +339,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
               <div className="sticky top-[var(--sticky-top)] pt-1">
                 {hasToc && (
                   <div className="border-l border-border pl-3.5">
-                    <h3 className="text-muted-foreground mb-3 text-[11px] font-semibold tracking-wider uppercase">
+                    <h3 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
                       On this page
                     </h3>
                     <div

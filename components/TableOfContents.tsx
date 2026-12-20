@@ -54,7 +54,7 @@ function TableOfContentsLink({
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <a
         href={`#${item.id}`}
         onClick={handleClick}
@@ -67,7 +67,7 @@ function TableOfContentsLink({
         {item.value}
       </a>
       {item.children && item.children.length > 0 && (
-        <div className="space-y-2 pl-3">
+        <div className="space-y-2.5 pl-3">
           {item.children.map((subItem) => (
             <TableOfContentsLink
               key={subItem.id}
@@ -179,7 +179,7 @@ export default function TableOfContents({ toc }: TableOfContentsProps) {
   }, [toc]);
 
   return (
-    <nav className="space-y-2 text-xs">
+    <nav className="space-y-2.5 text-sm">
       {toc.map((item) => (
         <TableOfContentsLink key={item.id} item={item} activeId={activeId} />
       ))}
