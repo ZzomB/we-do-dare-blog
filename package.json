@@ -15,7 +15,7 @@
     "@giscus/react": "^3.1.0",
     "@mdx-js/loader": "^3.1.0",
     "@mdx-js/react": "^3.1.0",
-    "@mrjbk77/wedodare-header": "^1.2.0",
+    "@mrjbk77/wedodare-header": "^1.2.2",
     "@next/mdx": "^16.0.7",
     "@notionhq/client": "^4.0.2",
     "@radix-ui/react-label": "^2.1.7",
