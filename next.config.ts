@@ -2,6 +2,17 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   basePath: '/blog',
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        basePath: false,
+        has: [{ type: 'host', value: '.*\\.vercel\\.app' }],
+        missing: [{ type: 'header', key: 'x-wedodare-via', value: 'www' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+    ];
+  },
   async redirects() {
     return [
       {
