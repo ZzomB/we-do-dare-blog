@@ -188,10 +188,14 @@ export interface RehypeGoogleDriveEmbedOptions {
 }
 
 const RAW_FILENAME_ALT_REGEX =
-  /^([a-zA-Z0-9_-]{12,}|IMG[_-]?\d+|DSC[_-]?\d+|Screenshot.*|KakaoTalk.*|image|photo|picture)(\.[a-zA-Z0-9]{2,5})?$/i;
+  /^((?=.*\d)[a-zA-Z0-9_-]{20,}|IMG[_-]?\d+|DSC[_-]?\d+|PXL[_-]?\d+|Screenshot.*|KakaoTalk.*|image|photo|picture)(\.[a-zA-Z0-9]{2,5})?$/i;
+
+function normalizeWhitespace(value: string): string {
+  return value.replace(/\s+/g, ' ').trim();
+}
 
 function isUninformativeAlt(alt: string): boolean {
-  const trimmed = alt.trim();
+  const trimmed = normalizeWhitespace(alt);
   if (!trimmed) return true;
   if (
     trimmed.startsWith('http://') ||
@@ -210,11 +214,13 @@ function isUninformativeAlt(alt: string): boolean {
 }
 
 function buildDescriptiveAlt(rawAlt: string, postTitle: string | undefined, imageIndex: number): string {
-  if (!isUninformativeAlt(rawAlt)) {
-    return rawAlt.trim();
+  const normalizedAlt = normalizeWhitespace(rawAlt);
+  if (!isUninformativeAlt(normalizedAlt)) {
+    return normalizedAlt;
   }
+  const cleanTitle = postTitle ? normalizeWhitespace(postTitle) : '';
   const order = imageIndex + 1;
-  return postTitle ? `${postTitle} - 본문 이미지 ${order}` : `블로그 본문 이미지 ${order}`;
+  return cleanTitle ? `${cleanTitle} - 본문 이미지 ${order}` : `블로그 본문 이미지 ${order}`;
 }
 
 function createImageNode(fileId: string, altText: string, imageIndex: number, postTitle?: string) {

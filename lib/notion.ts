@@ -10,6 +10,33 @@ export const notion = new Client({
 
 const n2m = new NotionToMarkdown({ notionClient: notion });
 
+// Notion 이미지 캡션을 안전한 alt 텍스트로 변환 (대괄호/줄바꿈 이스케이프, 빈 캡션 시 URL 파일명 대신 빈 alt 유지)
+n2m.setCustomTransformer('image', async (block) => {
+  const imageBlock = block as {
+    image?: {
+      type?: 'external' | 'file';
+      external?: { url: string };
+      file?: { url: string };
+      caption?: Array<{ plain_text?: string }>;
+    };
+  };
+  const img = imageBlock.image;
+  if (!img) return false;
+
+  const link = img.type === 'external' ? img.external?.url : img.type === 'file' ? img.file?.url : '';
+  if (!link) return '';
+
+  const rawCaption = (img.caption || [])
+    .map((item) => item.plain_text || '')
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // 마크다운/MDX 이미지 문법 깨짐 방지: [, ], \ 이스케이프
+  const safeCaption = rawCaption.replace(/([\\[\]])/g, '\\$1');
+  return `![${safeCaption}](${link})`;
+});
+
 function getPostMetadata(page: PageObjectResponse): Post {
   const pageData = page as {
     id: string;
