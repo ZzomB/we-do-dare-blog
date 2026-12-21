@@ -183,7 +183,53 @@ async function detectGoogleDriveFileInfo(
   };
 }
 
-function createImageNode(fileId: string, altText: string) {
+export interface RehypeGoogleDriveEmbedOptions {
+  postTitle?: string;
+}
+
+const RAW_FILENAME_ALT_REGEX =
+  /^([a-zA-Z0-9_-]{12,}|IMG[_-]?\d+|DSC[_-]?\d+|Screenshot.*|KakaoTalk.*|image|photo|picture)(\.[a-zA-Z0-9]{2,5})?$/i;
+
+function isUninformativeAlt(alt: string): boolean {
+  const trimmed = alt.trim();
+  if (!trimmed) return true;
+  if (
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed === 'image' ||
+    trimmed === 'embed' ||
+    trimmed === '블로그 본문 이미지'
+  ) {
+    return true;
+  }
+  if (IMAGE_EXT_REGEX.test(trimmed)) {
+    // 확장자가 그대로 붙은 파일명 형태(예: 1z758c_...jpg, 1-1 before.jpg)는 의미 있는 alt로 대체
+    return true;
+  }
+  return RAW_FILENAME_ALT_REGEX.test(trimmed);
+}
+
+function buildDescriptiveAlt(rawAlt: string, postTitle: string | undefined, imageIndex: number): string {
+  if (!isUninformativeAlt(rawAlt)) {
+    return rawAlt.trim();
+  }
+  const order = imageIndex + 1;
+  return postTitle ? `${postTitle} - 본문 이미지 ${order}` : `블로그 본문 이미지 ${order}`;
+}
+
+function createImageNode(fileId: string, altText: string, imageIndex: number, postTitle?: string) {
+  const isEager = imageIndex < 2;
+  const imgProperties: Record<string, any> = {
+    src: `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`,
+    alt: buildDescriptiveAlt(altText, postTitle, imageIndex),
+    loading: isEager ? 'eager' : 'lazy',
+    decoding: 'async',
+    className: ['rounded-lg', 'w-full', 'h-auto'],
+    style: 'max-width: 100%; height: auto;',
+  };
+  if (imageIndex === 0) {
+    imgProperties.fetchPriority = 'high';
+  }
   return {
     type: 'element',
     tagName: 'div',
@@ -194,14 +240,7 @@ function createImageNode(fileId: string, altText: string) {
       {
         type: 'element',
         tagName: 'img',
-        properties: {
-          src: `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`,
-          alt: altText || '블로그 본문 이미지',
-          loading: 'lazy',
-          decoding: 'async',
-          className: ['rounded-lg', 'w-full', 'h-auto'],
-          style: 'max-width: 100%; height: auto;',
-        },
+        properties: imgProperties,
         children: [],
       },
     ],
@@ -237,13 +276,18 @@ function createIframeNode(src: string, className: string, title: string) {
   };
 }
 
-async function getEmbedNode(href: string, linkText: string): Promise<any | null> {
+async function getEmbedNode(
+  href: string,
+  linkText: string,
+  imageIndex: number,
+  postTitle?: string
+): Promise<any | null> {
   if (isGoogleDriveUrl(href)) {
     const fileId = extractGoogleDriveFileId(href);
     if (fileId) {
       const info = await detectGoogleDriveFileInfo(fileId, href, linkText);
       if (info.mediaType === 'image') {
-        return createImageNode(fileId, info.title || '블로그 본문 이미지');
+        return createImageNode(fileId, info.title || '', imageIndex, postTitle);
       }
       return createIframeNode(
         `https://drive.google.com/file/d/${fileId}/preview`,
@@ -268,13 +312,18 @@ async function getEmbedNode(href: string, linkText: string): Promise<any | null>
   return null;
 }
 
-export default function rehypeGoogleDriveEmbed() {
+export default function rehypeGoogleDriveEmbed(options?: RehypeGoogleDriveEmbedOptions) {
+  const postTitle = options?.postTitle?.trim() || undefined;
+
   return async (tree: any) => {
+    let bodyImageIndex = 0;
+
     const replacements: Array<{
       parent: any;
       index: number;
       href: string;
       linkText: string;
+      imageOrder: number;
     }> = [];
 
     visit(tree, 'element', (node: any, index: number | undefined, parent: any) => {
@@ -286,11 +335,13 @@ export default function rehypeGoogleDriveEmbed() {
         if (child.tagName === 'a' && child.properties?.href) {
           const href = String(child.properties.href);
           if (isGoogleDriveUrl(href) || isYouTubeUrl(href)) {
+            const order = isGoogleDriveUrl(href) ? bodyImageIndex++ : 0;
             replacements.push({
               parent,
               index,
               href,
               linkText: extractTextFromNode(child),
+              imageOrder: order,
             });
             return;
           }
@@ -301,11 +352,13 @@ export default function rehypeGoogleDriveEmbed() {
       if (node.tagName === 'a' && node.properties?.href) {
         const href = String(node.properties.href);
         if (isGoogleDriveUrl(href) || isYouTubeUrl(href)) {
+          const order = isGoogleDriveUrl(href) ? bodyImageIndex++ : 0;
           replacements.push({
             parent,
             index,
             href,
             linkText: extractTextFromNode(node),
+            imageOrder: order,
           });
         } else {
           // 일반 외부 링크는 새 탭에서 열리도록 설정
@@ -314,8 +367,9 @@ export default function rehypeGoogleDriveEmbed() {
         }
       }
 
-      // 마크다운 img 태그에 Google Drive 공유 링크가 들어간 경우 썸네일 URL 및 지연 로딩 적용
+      // 마크다운 img 태그: Google Drive 썸네일 변환, 상단 2장 eager 로딩, 의미 있는 alt 보강
       if (node.tagName === 'img' && node.properties?.src) {
+        const currentOrder = bodyImageIndex++;
         const src = String(node.properties.src);
         if (isGoogleDriveUrl(src)) {
           const fileId = extractGoogleDriveFileId(src);
@@ -323,15 +377,20 @@ export default function rehypeGoogleDriveEmbed() {
             node.properties.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`;
           }
         }
-        node.properties.loading = node.properties.loading || 'lazy';
+        const currentAlt = typeof node.properties.alt === 'string' ? node.properties.alt : '';
+        node.properties.alt = buildDescriptiveAlt(currentAlt, postTitle, currentOrder);
+        node.properties.loading = currentOrder < 2 ? 'eager' : 'lazy';
         node.properties.decoding = node.properties.decoding || 'async';
+        if (currentOrder === 0) {
+          node.properties.fetchPriority = 'high';
+        }
       }
     });
 
     if (replacements.length > 0) {
       await Promise.all(
         replacements.map(async (item) => {
-          const embedNode = await getEmbedNode(item.href, item.linkText);
+          const embedNode = await getEmbedNode(item.href, item.linkText, item.imageOrder, postTitle);
           if (embedNode) {
             item.parent.children[item.index] = embedNode;
           }

@@ -1,8 +1,8 @@
 import { MetadataRoute } from 'next';
-import { getPublishedPosts } from '@/lib/notion';
+import { getSitemapPosts } from '@/lib/notion';
 
-// sitemap 캐싱 설정 (1시간마다 재생성)
-export const revalidate = 3600;
+// sitemap 캐싱 설정 (10분마다 재생성)
+export const revalidate = 600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 기본 URL - 환경 변수가 없으면 기본 도메인 사용
@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let latestPostDate: Date | undefined = undefined;
 
   try {
-    const { posts } = await getPublishedPosts({ pageSize: 100 });
+    const posts = await getSitemapPosts();
 
     // 전체 포스트 중 가장 최근 수정/발행일 찾기
     if (posts.length > 0) {

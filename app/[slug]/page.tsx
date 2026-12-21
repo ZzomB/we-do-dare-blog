@@ -262,7 +262,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
                       rehypePlugins: [
                         rehypeMdxToElement, // MDX 특수 노드를 일반 element로 변환 (가장 먼저 실행)
                         rehypeSoftBreak, // soft break (Shift+Enter) 처리
-                        rehypeGoogleDriveEmbed, // Google Drive embed 변환
+                        [rehypeGoogleDriveEmbed, { postTitle: post.title }], // Google Drive embed 변환 + 상단 이미지 eager 로딩 및 alt 보강
                         rehypeShiftHeadings, // 본문 헤딩을 h2~h6으로 한 단계 내려 페이지당 단일 h1 유지
                         rehypeSlug, // 헤딩에 ID 추가
                         rehypePrettycode, // 코드 하이라이팅
@@ -288,6 +288,8 @@ export default async function BlogPost({ params }: BlogPostProps) {
                                 'className',
                                 'loading',
                                 'decoding',
+                                'fetchPriority',
+                                'fetchpriority',
                                 'style',
                               ],
                               // 헤딩 태그에 id 속성 허용 (목차 기능을 위해 필수)

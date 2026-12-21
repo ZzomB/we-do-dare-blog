@@ -216,6 +216,47 @@ export const getPublishedPosts = unstable_cache(
   }
 );
 
+// sitemap 전용 경량 10분 캐시 (신규 발행 글이 24시간 캐시에 묶이지 않도록 분리)
+export const getSitemapPosts = unstable_cache(
+  async (): Promise<Post[]> => {
+    const response = await notion.databases.query({
+      database_id: process.env.NOTION_DATABASE_ID!,
+      filter: {
+        and: [
+          {
+            property: 'Status',
+            select: {
+              equals: 'Published',
+            },
+          },
+          {
+            property: 'Tags',
+            multi_select: {
+              does_not_contain: 'noindex',
+            },
+          },
+        ],
+      },
+      sorts: [
+        {
+          property: 'Date',
+          direction: 'descending',
+        },
+      ],
+      page_size: 100,
+    });
+
+    return response.results
+      .filter((page): page is PageObjectResponse => page.object === 'page')
+      .map(getPostMetadata);
+  },
+  ['sitemap-posts'],
+  {
+    tags: ['posts'],
+    revalidate: 600, // 10분마다 캐시 재검증
+  }
+);
+
 // 태그 목록을 가져오는 함수
 export const getTagList = async (): Promise<TagFilterItem[]> => {
   const { posts } = await getPublishedPosts({ pageSize: 100 });
