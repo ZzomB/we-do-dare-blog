@@ -158,36 +158,75 @@ export default async function BlogPost({ params }: BlogPostProps) {
     console.warn('TOC 추출 실패:', error);
   }
 
-  // 구조화된 데이터 (Schema.org JSON-LD)
+  // 구조화된 데이터 (Schema.org JSON-LD) - BlogPosting + BreadcrumbList
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.wedodare.com').replace(/\/$/, '');
-  const postUrl = `${baseUrl}/blog/${slug}`;
+  const blogUrl = `${baseUrl}/blog`;
+  const postUrl = `${blogUrl}/${slug}`;
+  const ogImageUrl = post.coverImage
+    ? post.coverImage
+    : `${baseUrl}/blog/api/og/blog/${slug}`;
   const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: post.title,
-    description: post.description || `${post.title} - WeDoDare`,
-    image: post.coverImage ? [post.coverImage] : [],
-    datePublished: post.date,
-    dateModified: post.modifiedDate || post.date,
-    author: {
-      '@type': 'Person',
-      name: post.author || 'Joo',
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'WeDoDare',
-      logo: {
-        '@type': 'ImageObject',
-        url: `${baseUrl}/blog/opengraph-image`,
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        '@id': `${postUrl}#article`,
+        headline: post.title,
+        description: post.description || `${post.title} - WeDoDare`,
+        image: [ogImageUrl],
+        datePublished: post.date,
+        dateModified: post.modifiedDate || post.date,
+        author: {
+          '@type': 'Person',
+          '@id': `${baseUrl}/about#person`,
+          name: post.author || 'Joo',
+          url: `${baseUrl}/about`,
+        },
+        publisher: {
+          '@type': 'Organization',
+          '@id': `${baseUrl}/#organization`,
+          name: 'WeDoDare',
+          url: baseUrl,
+          logo: {
+            '@type': 'ImageObject',
+            url: `${baseUrl}/logo-light.png`,
+          },
+        },
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': postUrl,
+        },
+        isPartOf: {
+          '@id': `${blogUrl}#blog`,
+        },
+        keywords: post.tags?.join(', '),
+        articleSection: 'Blog',
+        inLanguage: 'ko-KR',
       },
-    },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': postUrl,
-    },
-    keywords: post.tags?.join(', '),
-    articleSection: 'Blog',
-    inLanguage: 'ko-KR',
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'WeDoDare',
+            item: baseUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Blog',
+            item: blogUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: post.title,
+            item: postUrl,
+          },
+        ],
+      },
+    ],
   };
 
   const hasToc = Array.isArray(tocData?.toc) && tocData.toc.length > 0;

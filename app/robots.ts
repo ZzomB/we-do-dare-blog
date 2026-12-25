@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.wedodare.com').replace(/\/$/, '');
-  const sitemapUrl = `${baseUrl}/blog/sitemap.xml`;
+  const sitemapUrl = `${baseUrl}/sitemap.xml`;
 
   return {
     rules: {

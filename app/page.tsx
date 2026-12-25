@@ -11,7 +11,7 @@ const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.wedodare.com')
 const blogUrl = `${baseUrl}/blog`;
 
 export const metadata: Metadata = {
-  title: '블로그',
+  title: 'WeDoDare 블로그 — 나를 이루는 작은 도전들',
   description: '나를 이루는 작은 도전들 - 여행, 의료, 음악 등 다양한 분야의 도전과 경험들을 공유하는 블로그',
   keywords: ['challenges', 'dare', 'travel', 'medical', 'disease', 'sing', 'vocal', '블로그', '도전', '여행', '의료'],
   authors: [{ name: 'Joo', url: 'https://github.com/ZzomB' }],
@@ -78,24 +78,52 @@ export default async function Home() {
     })),
   ];
 
-  // 구조화된 데이터 (Schema.org JSON-LD) - 블로그 사이트임을 명확히 표시
+  // 구조화된 데이터 (Schema.org JSON-LD) - 블로그 + 브레드크럼 통합 그래프
   const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'Blog',
-    name: 'WeDoDare',
-    description: '나를 이루는 작은 도전들 - 여행, 의료, 음악 등 다양한 분야의 도전과 경험들을 공유하는 블로그',
-    url: blogUrl,
-    author: {
-      '@type': 'Person',
-      name: 'Joo',
-      url: 'https://github.com/ZzomB',
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'WeDoDare',
-      url: baseUrl,
-    },
-    inLanguage: 'ko-KR',
+    '@graph': [
+      {
+        '@type': 'Blog',
+        '@id': `${blogUrl}#blog`,
+        name: 'WeDoDare Blog',
+        description:
+          '나를 이루는 작은 도전들 - 여행, 의료, 음악 등 다양한 분야의 도전과 경험들을 공유하는 블로그',
+        url: blogUrl,
+        isPartOf: {
+          '@id': `${baseUrl}/#website`,
+        },
+        author: {
+          '@type': 'Person',
+          '@id': `${baseUrl}/about#person`,
+          name: 'Joo',
+          url: `${baseUrl}/about`,
+        },
+        publisher: {
+          '@type': 'Organization',
+          '@id': `${baseUrl}/#organization`,
+          name: 'WeDoDare',
+          url: baseUrl,
+        },
+        inLanguage: 'ko-KR',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'WeDoDare',
+            item: baseUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Blog',
+            item: blogUrl,
+          },
+        ],
+      },
+    ],
   };
 
   return (
