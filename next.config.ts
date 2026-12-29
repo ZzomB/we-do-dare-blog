@@ -1,28 +1,8 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  output: 'export',
   basePath: '/blog',
-  async headers() {
-    return [
-      {
-        source: '/:path*',
-        basePath: false,
-        has: [{ type: 'host', value: '.*\\.vercel\\.app' }],
-        missing: [{ type: 'header', key: 'x-wedodare-via', value: 'www' }],
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
-      },
-    ];
-  },
-  async redirects() {
-    return [
-      {
-        source: '/',
-        destination: '/blog',
-        basePath: false,
-        permanent: true,
-      },
-    ];
-  },
   /* config options here */
   images: {
     // 모든 블로그 이미지는 img.wedodare.com(Cloudflare Edge 1년 캐시)에서 직접 서빙

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getPostBySlug, getPublishedPosts } from '@/lib/notion';
+import { getPostBySlug, getAllPublishedSlugsIncludingNoindex } from '@/lib/notion';
 import { formatDate } from '@/lib/date';
 import { MDXRemote } from 'next-mdx-remote-client/rsc';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
@@ -47,7 +47,7 @@ export async function generateMetadata({
 
   const ogImageUrl = post.coverImage
     ? post.coverImage
-    : `${baseUrl}/blog/api/og/blog/${slug}`;
+    : `${baseUrl}/blog/opengraph-image.png`;
   const ogImages = post.coverImage
     ? [
         {
@@ -116,11 +116,9 @@ interface TocEntry {
 }
 
 export const generateStaticParams = async () => {
-  const { posts } = await getPublishedPosts();
-  return posts.map((post) => ({ slug: post.slug }));
+  const slugs = await getAllPublishedSlugsIncludingNoindex();
+  return slugs.map((slug) => ({ slug }));
 };
-
-export const revalidate = 86400; // 24시간마다 캐시 재검증 (초 단위)
 
 interface BlogPostProps {
   params: Promise<{ slug: string }>;
@@ -164,7 +162,7 @@ export default async function BlogPost({ params }: BlogPostProps) {
   const postUrl = `${blogUrl}/${slug}`;
   const ogImageUrl = post.coverImage
     ? post.coverImage
-    : `${baseUrl}/blog/api/og/blog/${slug}`;
+    : `${baseUrl}/blog/opengraph-image.png`;
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [

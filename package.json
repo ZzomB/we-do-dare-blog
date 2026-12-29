@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "next lint",
     "lint:fix": "next lint --fix",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "build:cf": "next build && rm -rf cf-dist && mkdir -p cf-dist/blog && cp -R out/. cf-dist/blog/ && mv cf-dist/blog/_headers cf-dist/_headers",
+    "deploy:cf": "npm run build:cf && cf deploy ./cf-dist"
   },
   "dependencies": {
     "@giscus/react": "^3.1.0",
@@ -56,6 +58,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cf": "^1.4.0",
     "eslint": "^9",
     "eslint-config-next": "^16.0.7",
     "eslint-config-prettier": "^10.1.8",

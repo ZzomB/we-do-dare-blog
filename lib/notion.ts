@@ -284,6 +284,43 @@ export const getSitemapPosts = unstable_cache(
   }
 );
 
+// 빌드 타임 generateStaticParams 전용: noindex 태그가 붙은 공개 글(직링크 전용)까지 모두 포함
+export const getAllPublishedSlugsIncludingNoindex = async (): Promise<string[]> => {
+  const slugs: string[] = [];
+  let cursor: string | undefined = undefined;
+
+  do {
+    const response = await notion.databases.query({
+      database_id: process.env.NOTION_DATABASE_ID!,
+      filter: {
+        property: 'Status',
+        select: {
+          equals: 'Published',
+        },
+      },
+      sorts: [
+        {
+          property: 'Date',
+          direction: 'descending',
+        },
+      ],
+      page_size: 100,
+      start_cursor: cursor,
+    });
+
+    for (const page of response.results) {
+      if (page.object === 'page') {
+        const meta = getPostMetadata(page as PageObjectResponse);
+        if (meta.slug) slugs.push(meta.slug);
+      }
+    }
+
+    cursor = response.has_more && response.next_cursor ? response.next_cursor : undefined;
+  } while (cursor);
+
+  return slugs;
+};
+
 // 태그 목록을 가져오는 함수
 export const getTagList = async (): Promise<TagFilterItem[]> => {
   const { posts } = await getPublishedPosts({ pageSize: 100 });

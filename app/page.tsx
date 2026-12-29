@@ -4,9 +4,6 @@ import { getPublishedPosts } from '@/lib/notion';
 import type { TagFilterItem } from '@/types/blog';
 import BlogHomeClient, { BlogHomeView } from '@/app/_components/BlogHomeClient';
 
-// ISR(1시간)로 정적 캐싱하여 매 요청마다 동적 SSR 함수 실행 방지
-export const revalidate = 3600;
-
 const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.wedodare.com').replace(/\/$/, '');
 const blogUrl = `${baseUrl}/blog`;
 
@@ -29,7 +26,7 @@ export const metadata: Metadata = {
     locale: 'ko_KR',
     images: [
       {
-        url: `${blogUrl}/opengraph-image`,
+        url: `${blogUrl}/opengraph-image.png`,
         width: 1200,
         height: 630,
         alt: 'WeDoDare',
@@ -40,7 +37,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'WeDoDare Blog - 나를 이루는 작은 도전들',
     description: '나를 이루는 작은 도전들 - 여행, 의료, 음악 등 다양한 분야의 도전과 경험을 공유하는 블로그',
-    images: [`${blogUrl}/opengraph-image`],
+    images: [`${blogUrl}/opengraph-image.png`],
   },
   robots: {
     index: true,

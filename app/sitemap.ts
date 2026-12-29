@@ -1,8 +1,7 @@
 import { MetadataRoute } from 'next';
 import { getSitemapPosts } from '@/lib/notion';
 
-// sitemap 캐싱 설정 (10분마다 재생성)
-export const revalidate = 600;
+export const dynamic = 'force-static';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 기본 URL - 환경 변수가 없으면 기본 도메인 사용
